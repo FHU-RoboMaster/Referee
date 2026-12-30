@@ -11,7 +11,7 @@ RoboMaster 裁判系统（2025 协议）串口收发模块：解析数据并发�
 3. 帧解析成功后发布下文的 Topic。
 4. 休眠 10 ms。
 
-当 `cmd` 不为空时，来自图传链路的键鼠数据（0x0304）经单参数的 `CMD::FeedRC()` 以 DR16 输入源（`RC_INPUT_DR16`）写入 CMD，与 `QDU-Robomaster/DR16` 使用同一个输入槽：W / A / S / D 设置底盘 x / y 指令为 ±0.5（按住 Shift 时加倍），鼠标 x / y 位移取反后乘以 1000/32768，作为云台 yaw / pitch 指令，左键开火，控制源为 `CTRL_SOURCE_RC`。`cmd` 为 `nullptr` 时不转发，之后可用 `BindCMD(CMD&)` 绑定。
+当 `cmd` 不为空时，来自图传链路的键鼠数据（0x0304）经单参数的 `CMD::FeedRC()` 以 DR16 输入源（`RC_INPUT_DR16`）写入 CMD，与 `FHU-RoboMaster/DR16` 使用同一个输入槽：W / A / S / D 设置底盘 x / y 指令为 ±0.5（按住 Shift 时加倍），鼠标 x / y 位移取反后乘以 1000/32768，作为云台 yaw / pitch 指令，左键开火，控制源为 `CTRL_SOURCE_RC`。`cmd` 为 `nullptr` 时不转发，之后可用 `BindCMD(CMD&)` 绑定。
 
 发送：所有帧带有包头 CRC8、帧 CRC16 与序号，写入由互斥锁串行化。
 
@@ -27,7 +27,7 @@ At construction, Referee configures the UART with `baudrate` (8N1), creates the 
 3. After a frame is parsed, publish the Topics listed below.
 4. Sleep for 10 ms.
 
-When `cmd` is not null, keyboard and mouse data from the video link (0x0304) is written to CMD through the single-argument `CMD::FeedRC()` with the DR16 input source (`RC_INPUT_DR16`), the same input slot that `QDU-Robomaster/DR16` uses: W / A / S / D set the chassis x / y command to ±0.5 (doubled while Shift is held), the mouse x / y displacement is negated and multiplied by 1000/32768 to give the gimbal yaw / pitch command, the left button fires, and the control source is `CTRL_SOURCE_RC`. With `cmd` set to `nullptr` nothing is forwarded; `BindCMD(CMD&)` can bind one later.
+When `cmd` is not null, keyboard and mouse data from the video link (0x0304) is written to CMD through the single-argument `CMD::FeedRC()` with the DR16 input source (`RC_INPUT_DR16`), the same input slot that `FHU-RoboMaster/DR16` uses: W / A / S / D set the chassis x / y command to ±0.5 (doubled while Shift is held), the mouse x / y displacement is negated and multiplied by 1000/32768 to give the gimbal yaw / pitch command, the left button fires, and the control source is `CTRL_SOURCE_RC`. With `cmd` set to `nullptr` nothing is forwarded; `BindCMD(CMD&)` can bind one later.
 
 Sending: every frame carries a header CRC8, a frame CRC16 and a sequence number, and writes are serialized by a mutex.
 
@@ -136,13 +136,13 @@ All Topics are multi-publisher Topics with configurable names.
 
 ## 5. 配置示例 / Configuration Example
 
-`xrobot instance add QDU-Robomaster/Referee` 写入的实例，`uart` 填写为 BSP 中注册的串口名称，`cmd` 填写为 `QDU-Robomaster/CMD` 实例或 `nullptr`，指针依赖写成 `'&id'`；参数取自 bsp-dev-c 的 `User/RobotConfig/omni_infantry_3.yaml`：
+`xrobot instance add FHU-RoboMaster/Referee` 写入的实例，`uart` 填写为 BSP 中注册的串口名称，`cmd` 填写为 `FHU-RoboMaster/CMD` 实例或 `nullptr`，指针依赖写成 `'&id'`；参数取自 bsp-dev-c 的 `User/RobotConfig/omni_infantry_3.yaml`：
 
-An instance written by `xrobot instance add QDU-Robomaster/Referee`, with `uart` set to a UART name registered by the BSP and `cmd` set to a `QDU-Robomaster/CMD` instance or `nullptr`, pointer dependencies written as `'&id'`; the parameters are taken from `User/RobotConfig/omni_infantry_3.yaml` of bsp-dev-c:
+An instance written by `xrobot instance add FHU-RoboMaster/Referee`, with `uart` set to a UART name registered by the BSP and `cmd` set to a `FHU-RoboMaster/CMD` instance or `nullptr`, pointer dependencies written as `'&id'`; the parameters are taken from `User/RobotConfig/omni_infantry_3.yaml` of bsp-dev-c:
 
 ```yaml
 modules:
-  - module: QDU-Robomaster/Referee
+  - module: FHU-RoboMaster/Referee
     id: ref
     args:
       - uart: usart1
@@ -157,22 +157,22 @@ modules:
           thread_priority_uart: LibXR::Thread::Priority::MEDIUM
 ```
 
-在构造时订阅 Referee Topic 的模块（例如 `QDU-Robomaster/SuperPower`、`QDU-Robomaster/SentryProtocol`）的实例列在本实例之后。
+在构造时订阅 Referee Topic 的模块（例如 `FHU-RoboMaster/SuperPower`、`FHU-RoboMaster/Chassis`）的实例列在本实例之后。
 
-Instances of Modules that subscribe to the Referee Topics at construction (for example `QDU-Robomaster/SuperPower` and `QDU-Robomaster/SentryProtocol`) are listed after this instance.
+Instances of Modules that subscribe to the Referee Topics at construction (for example `FHU-RoboMaster/SuperPower` and `FHU-RoboMaster/Chassis`) are listed after this instance.
 
 ## 6. 依赖与硬件 / Dependencies and Hardware
 
 依赖：
 
-- `QDU-Robomaster/CMD`：经 `CMD::FeedRC()` 接收图传链路的键鼠控制。
+- `FHU-RoboMaster/CMD`：经 `CMD::FeedRC()` 接收图传链路的键鼠控制。
 - LibXR。
 
 硬件：连接裁判系统（或图传链路）的串口，由 `LibXR::UART` 驱动，并通过 `XR_REGISTER` 注册。
 
 Dependencies:
 
-- `QDU-Robomaster/CMD`: receives the video-link keyboard and mouse control through `CMD::FeedRC()`.
+- `FHU-RoboMaster/CMD`: receives the video-link keyboard and mouse control through `CMD::FeedRC()`.
 - LibXR.
 
 Hardware: a UART connected to the referee system (or the video link), driven through `LibXR::UART` and registered with `XR_REGISTER`.

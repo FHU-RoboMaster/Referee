@@ -6,7 +6,7 @@
 /* === MODULE MANIFEST V2 ===
 module_description: RoboMaster 裁判系统（2025 协议）串口收发模块：解析数据并发布 Topic，发送客户端 UI 与哨兵、雷达决策 / RoboMaster referee system (2025 protocol) UART Module that parses data, publishes Topics and sends client UI and sentry and radar decisions
 depends:
-- id: QDU-Robomaster/CMD
+- id: FHU-RoboMaster/CMD
   ref: same-or-dev
 === END MANIFEST === */
 // clang-format on
